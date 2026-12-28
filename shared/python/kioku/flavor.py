@@ -10,3 +10,5 @@ except ImportError:
     _flavor = None
 
 SCHEME: str = getattr(_flavor, "SCHEME", "kioku")
+# Where Anki's update prompts send the user (a release has both of Kioku's apps)
+RELEASES: str = getattr(_flavor, "RELEASES", "") or "https://github.com/krmanik/kioku/releases/latest"

@@ -62,8 +62,14 @@ if [ -n "${KIOKU_FLAVOR:-}" ]; then
     cat > "$SITE/kioku_flavor.py" <<EOF_FLAVOR
 """Written by shared/tools/prepare_site.sh from shared/$KIOKU_FLAVOR.env."""
 SCHEME = "$KIOKU_SCHEME"
+RELEASES = "${KIOKU_RELEASES_URL:-}"
 EOF_FLAVOR
 fi
+# add-ons that come with the app (kioku/bundledaddons.py)
+for addon in ${KIOKU_BUNDLED_ADDONS:-}; do
+    mkdir -p "$SITE/kioku_addons"
+    cp -R "$SHARED/addons/$addon" "$SITE/kioku_addons/"
+done
 
 cp -R "$SDIST/markupsafe-$MARKUPSAFE_VERSION/src/markupsafe" "$SITE/"
 rm -f "$SITE/markupsafe/_speedups.c"

@@ -5,6 +5,7 @@ enough to be told apart on one home screen:
   termux  the same with a small terminal    Kioku in Termux
           at the bottom right
   rwkv    purple, a network                 Kioku RWKV (shared/rwkv.env)
+  ripasso green, a check mark               Ripasso (shared/ripasso.env)
 
 One geometry (a 100×100 design grid) gives every icon file:
   shared/icon/kioku-1024.png                     AltStore source
@@ -42,7 +43,11 @@ CARDS = {
     "kioku": ("#BFDBFE", "#2563EB"),
     "termux": ("#BFDBFE", "#2563EB"),
     "rwkv": ("#DDD6FE", "#7C3AED"),
+    "ripasso": ("#A7F3D0", "#047857"),
 }
+
+# the others have a symbol of their own (symbol())
+STARRED = ("kioku", "termux")
 
 # (box x0, y0, x1, y1, corner radius, rotation in degrees) in the 100 grid
 BACK = ((36, 17, 76, 73), 7, 9)
@@ -94,6 +99,8 @@ def symbol(app):
         center, others = (43.5, 55.5), ((33.5, 49), (34.5, 63), (53.5, 45.5), (54, 65.5))
         return ([(tilt(center, p), 2.8) for p in others],
                 [(tilt(center)[0], 5)] + [(tilt(p)[0], 3.9) for p in others])
+    if app == "ripasso":
+        return [(tilt((34, 56), (41.5, 64), (55, 46)), 5.4)], []
     return [], []
 
 
@@ -115,7 +122,7 @@ def png(size, app="kioku"):
     d = ImageDraw.Draw(img)
     d.polygon(scaled(rounded_rect(*BACK)), fill=back)
     d.polygon(scaled(rounded_rect(*FRONT)), fill=front)
-    if app != "rwkv":
+    if app in STARRED:
         # round the star's points: blur a sharp star and threshold it
         mask = Image.new("L", (big, big), 0)
         ImageDraw.Draw(mask).polygon(scaled(star()), fill=255)
@@ -170,7 +177,7 @@ def android_vector(app="kioku"):
     back, front = CARDS[app]
     body = element(fillColor=back, pathData=path(moved(rounded_rect(*BACK))))
     body += element(fillColor=front, pathData=path(moved(rounded_rect(*FRONT))))
-    if app != "rwkv":
+    if app in STARRED:
         body += element(fillColor=SYMBOL, strokeColor=SYMBOL,
                         strokeWidth=f"{STAR_ROUNDING * scale:.2f}", strokeLineJoin="round",
                         pathData=path(moved(star())))
@@ -197,7 +204,7 @@ def android_vector(app="kioku"):
 def svg(app="kioku"):
     back, front = CARDS[app]
     body = ""
-    if app != "rwkv":
+    if app in STARRED:
         body += (f'  <path fill="{SYMBOL}" stroke="{SYMBOL}" stroke-width="{STAR_ROUNDING}" '
                  f'stroke-linejoin="round" d="{path(star())}"/>\n')
     for points, color in badge(app):
@@ -222,16 +229,19 @@ TEXTS = {
     "shared/icon/kioku.svg": svg("kioku"),
     "shared/icon/kioku-termux.svg": svg("termux"),
     "shared/icon/kioku-rwkv.svg": svg("rwkv"),
+    "shared/icon/ripasso.svg": svg("ripasso"),
     "docs/manual/src/images/icon-kioku.svg": svg("kioku"),
     "docs/manual/src/images/icon-termux.svg": svg("termux"),
     "docs/manual/src/images/icon-rwkv.svg": svg("rwkv"),
     "termux/rootfs-overlay/share/ankidx/theme/kioku.svg": svg("termux"),
     "android/package/res/drawable/ic_launcher_foreground.xml": android_vector("kioku"),
     "android/package-rwkv/res/drawable/ic_launcher_foreground.xml": android_vector("rwkv"),
+    "android/package-ripasso/res/drawable/ic_launcher_foreground.xml": android_vector("ripasso"),
     "termux/app/src/main/res/drawable/ic_launcher_foreground.xml": android_vector("termux"),
 }
 # {path: (size, app)}
 PNGS = {
+    "shared/icon/ripasso-512.png": (512, "ripasso"),
     "shared/icon/kioku-1024.png": (1024, "kioku"),
     "ios/res/Assets.xcassets/AppIcon.appiconset/icon-1024.png": (1024, "kioku"),
     "ios/res/Assets.xcassets/AppIcon-rwkv.appiconset/icon-1024.png": (1024, "rwkv"),

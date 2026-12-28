@@ -73,3 +73,11 @@ def test_packaging_replaces_what_it_expects() -> None:
         assert 'android:targetPackage="io.ankidesk.kioku"' in f.read()
     with open(os.path.join(ROOT, "ios/src/Info.plist.in"), encoding="utf8") as f:
         assert "<string>${KIOKU_SCHEME}</string>" in f.read()
+
+
+def test_ripasso_is_the_regular_anki_as_its_own_app() -> None:
+    regular, ripasso = env(""), env("ripasso")
+    assert ripasso["KIOKU_APP_ID"] == "io.github.razakhamidu.ripasso"
+    assert ripasso["KIOKU_SCHEME"] == "ripasso"
+    assert "ANKI_REPO" not in ripasso
+    assert regular["ANKI_TAG"] == ripasso["ANKI_TAG"]

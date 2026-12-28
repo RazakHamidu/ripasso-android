@@ -1,0 +1,1 @@
+**tasto_indietro** e **tasto_avanti**: i tasti per scorrere le carte durante lo studio. Predefiniti: freccia sinistra (`Left`) e freccia destra (`Right`). Altri esempi: `PgUp`, `PgDown`, `Alt+Left`. Lascia vuoto (`""`) per non usare nessun tasto. Le modifiche valgono dalla prossima volta che apri un mazzo.

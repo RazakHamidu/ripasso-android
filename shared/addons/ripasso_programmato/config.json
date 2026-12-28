@@ -1,0 +1,5 @@
+{
+    "mazzi": {},
+    "giorni_dopo_il_precedente": [0, 1, 3, 7, 30],
+    "giorni_prima_della_verifica": 2
+}

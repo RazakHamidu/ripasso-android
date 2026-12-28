@@ -23,8 +23,8 @@ def test_generated_file_is_current(name: str) -> None:
 
 def test_every_app_has_its_own_icon() -> None:
     foregrounds = [(ROOT / app / "res/drawable/ic_launcher_foreground.xml").read_text()
-                   for app in ("android/package", "android/package-rwkv", "termux/app/src/main")]
-    assert len(set(foregrounds)) == 3
+                   for app in ("android/package", "android/package-rwkv", "android/package-ripasso", "termux/app/src/main")]
+    assert len(set(foregrounds)) == 4
     icons = [(ROOT / name).read_bytes() for name in make_icon.PNGS if "ios/" in name]
     assert len(icons) == 2 and icons[0] != icons[1]
 

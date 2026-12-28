@@ -30,6 +30,13 @@ rsync -a --delete "${EXCLUDES[@]}" "$ROOT/../shared/python/" "$STAGE/app/"
 rsync -a "${EXCLUDES[@]}" "$ROOT/python/" "$STAGE/app/"
 rsync -a --delete --delete-excluded "${EXCLUDES[@]}" --exclude-from="$PACK_EXCLUDES" "$SITE/" "$STAGE/app_packages/"
 
+# another app's messages name that app: whole words only, so KiokuBridge,
+# kioku.log and the module names stay
+if [ "${KIOKU_APP_NAME:-Kioku}" != Kioku ]; then
+    find "$STAGE/app/kioku" "$STAGE/app/kioku_platform" -name '*.py' -exec \
+        env APP_NAME="$KIOKU_APP_NAME" perl -pi -e 's/\bKioku\b/$ENV{APP_NAME}/g' {} +
+fi
+
 # extension modules from wheels keep their symbol tables; the dynamic symbols
 # (PyInit_*) stay
 STRIP=$(ls "${ANDROID_NDK_ROOT:-}"/toolchains/llvm/prebuilt/*/bin/llvm-strip 2>/dev/null | head -1)

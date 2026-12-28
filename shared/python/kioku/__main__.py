@@ -93,6 +93,14 @@ def main() -> None:
         except Exception:
             traceback.print_exc()
 
+        try:
+            from kioku import bundledaddons
+
+            base = os.environ.get("ANKI_BASE") or os.path.join(os.environ["XDG_DATA_HOME"], "Anki2")
+            bundledaddons.install(base, platform.config_dir())
+        except Exception:
+            traceback.print_exc()
+
         patches.apply()
         try:
             safemode.begin(DOCUMENTS)

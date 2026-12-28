@@ -68,6 +68,10 @@ if [ "$APP_ID" != io.ankidesk.kioku ]; then
     APP_ID=$APP_ID perl -pi -e \
         's/android:targetPackage="io\.ankidesk\.kioku"/android:targetPackage="$ENV{APP_ID}"/' \
         "$BUILD/package/res/xml/shortcuts.xml"
+    # its name in messages (whole words: KiokuBridge stays)
+    APP_NAME=$APP_NAME perl -pi -e 's/>Kioku\b/>$ENV{APP_NAME}/' "$BUILD/package/res/values/strings.xml"
+    find "$BUILD/package/src" -name '*.java' -exec \
+        env APP_NAME="$APP_NAME" perl -pi -e 's/\bKioku\b/$ENV{APP_NAME}/g' {} +
     grep -q "applicationId \"$APP_ID\"" "$BUILD/package/build.gradle"
     grep -q "android:label=\"$APP_NAME\"" "$BUILD/package/AndroidManifest.xml"
     grep -q "android:scheme=\"$KIOKU_SCHEME\"" "$BUILD/package/AndroidManifest.xml"
