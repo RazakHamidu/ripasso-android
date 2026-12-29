@@ -338,6 +338,12 @@ def t_arrows():
     return "next, back, both keys; no review logged, no card changed"
 
 
+def answers(cid: int) -> list:
+    """The answers given to a card. The add-on moves the card's date right after
+    Giusta, and Anki logs that as well, with ease 0."""
+    return col().db.list("select ease from revlog where cid = ? and ease > 0 order by id", cid)
+
+
 def t_right():
     """Giusta: the card moves to the next review of its plan."""
     name = next(iter(imported.values()))
@@ -350,10 +356,13 @@ def t_right():
     check(texts == ["✗ Sbagliata", "✓ Giusta"], f"answer buttons: {texts}")
     card = mw.reviewer.card
     plan = sorted(OFFSETS[r] for r in tagged(card.note()) + ["R5"] if r in OFFSETS)
-    reviews = revlog_count(card.id)
+    given = answers(card.id)
+    total = col().db.scalar("select count() from revlog where ease > 0")
     yield Js(mw.bottomWeb, "document.querySelector('[data-ease=\"3\"]').click(); 1")
-    yield Until(lambda: revlog_count(card.id) == reviews + 1, 10, "the review logged")
+    yield Until(lambda: len(answers(card.id)) > len(given), 10, "the review logged")
     yield 1
+    check(answers(card.id) == given + [3], f"answers logged: {answers(card.id)}")
+    check(col().db.scalar("select count() from revlog where ease > 0") == total + 1, "another card was answered too")
     after = col().get_card(card.id)
     want = next(d for d in plan if d > 0)
     check(due_in(after) == want, f"due in {due_in(after)} days, not {want} (plan {plan})")
