@@ -25,7 +25,10 @@ adb logcat -c
 ( for i in $(seq 1 40); do sleep 5; shot "test-$(printf %02d "$i")"; done ) &
 shots=$!
 KIOKU_FLAVOR=ripasso READY_TIMEOUT=240 python3 "$TOOLS/ripasso_apptest.py" first | tee "$OUT/first.txt"
-[ "${PIPESTATUS[0]}" = 0 ] || status=1
+if [ "${PIPESTATUS[0]}" != 0 ]; then
+  status=1  # where the app is, if it hangs
+  adb shell "debuggerd -b \$(pidof $APP); debuggerd -j \$(pidof $APP)" > "$OUT/stacks.txt" 2>&1
+fi
 kill $shots 2> /dev/null
 adb pull $DOCS/kioku.log "$OUT/first.log" > /dev/null 2>&1
 adb pull $DOCS/kioku-stalls.txt "$OUT/stalls.txt" > /dev/null 2>&1
