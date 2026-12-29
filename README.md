@@ -38,7 +38,7 @@ cd android && KIOKU_FLAVOR=ripasso tools/build.sh
 | [`shared/python/kioku/about.py`](shared/python/kioku/about.py) | «Informazioni su Ripasso»: licenza, crediti e codice sorgente |
 
 Test: `shared/tests/run.sh` sul computer (Linux o macOS); a ogni compilazione
-[`emulator.yml`](.github/workflows/emulator.yml) prova anche l'app in un emulatore Android. Per usare
+[`device.yml`](.github/workflows/device.yml) prova anche l'app su Android, con processore arm64. Per usare
 i propri mazzi nelle prove: `RIPASSO_MAZZI=/cartella/con/gli/apkg`. Il resto del codice è quello di
 Kioku, documentato in [`docs/`](docs/).
 

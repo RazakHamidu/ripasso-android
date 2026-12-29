@@ -1,6 +1,6 @@
 #!/bin/bash
-# The emulator part of .github/workflows/emulator.yml, on the emulator or phone
-# adb sees: ripasso_emulator.sh <folder of the test-apk artifact>
+# The tests of .github/workflows/device.yml, on the Android adb sees:
+# ripasso_device.sh <folder of the test-apk artifact>
 # Writes screenshots, logs and results to out/. Removes an installed Ripasso.
 set -uo pipefail
 APKS=$1
@@ -20,9 +20,9 @@ adb shell getprop ro.product.cpu.abilist
 adb uninstall $APP > /dev/null 2>&1
 adb install "$TEST" || exit 1
 adb logcat -c
-( for i in $(seq 1 40); do sleep 15; shot "test-$(printf %02d "$i")"; done ) &
+( for i in $(seq 1 40); do sleep 5; shot "test-$(printf %02d "$i")"; done ) &
 shots=$!
-KIOKU_FLAVOR=ripasso READY_TIMEOUT=420 python3 "$TOOLS/ripasso_apptest.py" first | tee "$OUT/first.txt"
+KIOKU_FLAVOR=ripasso READY_TIMEOUT=240 python3 "$TOOLS/ripasso_apptest.py" first | tee "$OUT/first.txt"
 [ "${PIPESTATUS[0]}" = 0 ] || status=1
 kill $shots 2> /dev/null
 adb pull $DOCS/kioku.log "$OUT/first.log" > /dev/null 2>&1
@@ -39,7 +39,7 @@ adb install -r "$RELEASE" || status=1
 echo "$before -> $(version)"
 adb logcat -c
 adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $ACTIVITY > /dev/null
-sleep 90
+sleep 45
 shot release
 adb shell pidof $APP > /dev/null || { echo "!! the released app is not running"; status=1; }
 adb logcat -d > "$OUT/release.logcat"

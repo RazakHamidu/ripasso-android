@@ -153,7 +153,7 @@ jobs:
           build=$(( $(date +%s) / 3600 ))
           mkdir -p dist test
           # first the same app with the test channel (devtools.py), for
-          # emulator.yml: one versionCode older, so the released APK can then
+          # device.yml: one versionCode older, so the released APK can then
           # be installed over it, as an update
           KIOKU_DEV_BUILD=1 KIOKU_BUILD=$(( build - 1 )) tools/build.sh
           mv "build/$BUILT-$KIOKU_VERSION.apk" test/Ripasso-test.apk
@@ -190,14 +190,14 @@ jobs:
           compression-level: 0
           retention-days: 3
 
-  emulator:
+  device:
     needs: apk
-    uses: ./.github/workflows/emulator.yml
+    uses: ./.github/workflows/device.yml
 
   # a tag: the draft release, to be published by hand
   release:
-    needs: [apk, emulator]
-    # the emulator's result is in its log: it does not hold back a draft
+    needs: [apk, device]
+    # the tests' result is in their log: it does not hold back a draft
     if: ${{ !cancelled() && needs.apk.result == 'success' && github.ref_type == 'tag' }}
     runs-on: ubuntu-24.04
     steps:

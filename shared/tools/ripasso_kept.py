@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Compare the app's folder before and after an update of the app
-(ripasso_emulator.sh): cards, reviews, decks, settings, add-ons.
+(ripasso_device.sh): cards, reviews, decks, settings, add-ons.
     ripasso_kept.py <before> <after>"""
 
 from __future__ import annotations

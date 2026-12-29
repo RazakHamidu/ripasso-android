@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Run Ripasso's in-app tests (shared/tests/app/ripasso.py) in the app on an
-Android emulator or phone, a development build (KIOKU_DEV_BUILD=1) with an
+Android device or phone, a development build (KIOKU_DEV_BUILD=1) with an
 empty profile:
 
     KIOKU_FLAVOR=ripasso python3 shared/tools/ripasso_apptest.py [first|update]
@@ -39,6 +39,15 @@ def main() -> int:
 
     phase = sys.argv[1] if len(sys.argv) > 1 else "first"
     apptest.APP_ID = "io.github.razakhamidu.ripasso"
+    # the first start asks for the language: Italian, as Ripasso's users
+    assert "            w.accept()\nQTimer" in apptest.FIRST_RUN
+    apptest.FIRST_RUN = apptest.FIRST_RUN.replace("            w.accept()\nQTimer", """\
+            from aqt.qt import QListWidget, Qt
+            for names in w.findChildren(QListWidget):
+                for item in names.findItems('Italiano', Qt.MatchFlag.MatchExactly):
+                    names.setCurrentItem(item)
+            w.accept()
+QTimer""")
     target = apptest.Android(os.environ.get("ANDROID_SERIAL"))
     target.launch()
     if not apptest.wait_ready(target, float(os.environ.get("READY_TIMEOUT", "300"))):
