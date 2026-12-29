@@ -17,6 +17,8 @@ shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 version() { adb shell dumpsys package $APP | grep -m1 -o 'versionCode=[0-9]*'; }
 
 adb shell getprop ro.product.cpu.abilist
+# root reads the app's folder, which other users can't
+adb root; sleep 3; adb wait-for-device; adb shell id -un
 adb uninstall $APP > /dev/null 2>&1
 adb install "$TEST" || exit 1
 adb logcat -c
@@ -35,7 +37,8 @@ adb shell am force-stop $APP
 sleep 2
 before=$(version)
 rm -rf "$OUT/before" "$OUT/after"
-adb pull $DOCS/ "$OUT/before" > /dev/null 2>&1
+adb shell "ls -la $DOCS $DOCS/Anki2"
+adb pull $DOCS/ "$OUT/before" | tail -2
 adb install -r "$RELEASE" || status=1
 echo "$before -> $(version)"
 adb logcat -c
@@ -45,7 +48,7 @@ shot release
 adb shell pidof $APP > /dev/null || { echo "!! the released app is not running"; status=1; }
 adb logcat -d > "$OUT/release.logcat"
 adb shell am force-stop $APP
-adb pull $DOCS/ "$OUT/after" > /dev/null 2>&1
+adb pull $DOCS/ "$OUT/after" | tail -2
 cp "$OUT/after/kioku.log" "$OUT/release.log" 2> /dev/null
 python3 "$TOOLS/ripasso_kept.py" "$OUT/before" "$OUT/after" || status=1
 rm -rf "$OUT/before" "$OUT/after"

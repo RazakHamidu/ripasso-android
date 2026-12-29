@@ -66,6 +66,30 @@ def tap_yes(target) -> bool:  # type: ignore[no-untyped-def]
     return True
 
 
+def device(apptest):  # type: ignore[no-untyped-def]
+    """The Android target, on a system where adb is root (device.yml's): what
+    adb puts in the app's folder is handed to the app. Some of those systems
+    lack the layer that does it on a phone, and the app could not read it."""
+
+    class Device(apptest.Android):  # type: ignore[misc]
+        def own(self) -> None:
+            app = f"/data/media/0/Android/data/{apptest.APP_ID}"
+            self.sh(f"chown -R $(stat -c %u /data/data/{apptest.APP_ID}) {app}; chmod -R a+rwX {app}")
+
+        def launch(self) -> None:
+            self.sh(f"mkdir -p {self.docs}")
+            self.own()
+            super().launch()
+            self.own()
+
+        def put(self, local: str, rel: str) -> bool:
+            ok = super().put(local, rel)
+            self.own()
+            return ok
+
+    return Device
+
+
 def first_start(apptest, target, timeout: float) -> bool:  # type: ignore[no-untyped-def]
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
@@ -83,7 +107,7 @@ def main() -> int:
 
     phase = sys.argv[1] if len(sys.argv) > 1 else "first"
     apptest.APP_ID = "io.github.razakhamidu.ripasso"
-    target = apptest.Android(os.environ.get("ANDROID_SERIAL"))
+    target = device(apptest)(os.environ.get("ANDROID_SERIAL"))
     target.launch()
     if not first_start(apptest, target, float(os.environ.get("READY_TIMEOUT", "300"))):
         print("!! the app does not answer")
