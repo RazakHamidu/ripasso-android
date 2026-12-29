@@ -18,6 +18,19 @@ venduti dal 2017 in poi).
    R4 dopo 11, R5 dopo 41.
 3. **Studia**: rispondi con ✗ Sbagliata o ✓ Giusta. Con ◀ e ▶ cambi carta senza rispondere.
 
+## Notifiche
+
+Strumenti › **Notifiche dei ripassi…**: attivale, scegli l'ora e tocca i mazzi da cui vuoi riceverle.
+Con «Invia una prova» controlli subito che funzionino. Dall'ingranaggio di un mazzo puoi attivarle o
+toglierle solo per quel mazzo. Arrivano anche ad app chiusa, a volte con qualche minuto di ritardo.
+
+Se non arrivano, controlla in Impostazioni › App › Ripasso che le notifiche siano consentite e che il
+risparmio energetico non blocchi l'app. Dopo un «Arresto forzato» riprendono quando riapri Ripasso.
+
+**Su Anki per computer**: scarica `Ripasso_programmato.ankiaddon` dalla stessa release, aprilo con Anki
+e riavvia Anki. Mazzi e date già impostati restano. Su Windows, con «Anche con Anki chiuso», gli avvisi
+arrivano tramite un'attività pianificata, che si toglie disattivando la stessa voce.
+
 ## Aggiornare
 
 Installa il nuovo APK **sopra** quello presente. Non disinstallare: cancelleresti le carte. Prima di

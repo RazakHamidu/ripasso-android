@@ -211,8 +211,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
+          python3 shared/tools/ripasso_addon.py dist
           notes=docs/ripasso/novita-${TAG#v}.md
           [ -f "$notes" ] || { echo "::error::No $notes."; exit 1; }
           gh release view "$TAG" > /dev/null 2>&1 ||
             gh release create "$TAG" --draft --verify-tag --title "Ripasso ${TAG#v}" --notes-file "$notes"
-          gh release upload "$TAG" dist/*.apk dist/SHA256SUMS.txt --clobber
+          gh release upload "$TAG" dist/*.apk dist/*.ankiaddon dist/SHA256SUMS.txt --clobber

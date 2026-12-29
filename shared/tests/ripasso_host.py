@@ -23,6 +23,12 @@ os.environ.setdefault("QTWEBENGINE_DISABLE_SANDBOX", "1")
 platform = types.ModuleType("kioku_platform")
 platform.documents_dir = lambda: folder  # type: ignore[attr-defined]
 platform.config_dir = lambda: os.path.join(folder, "config")  # type: ignore[attr-defined]
+# the phone's reminders; without them the add-on would use this computer's
+platform.reminders = []  # type: ignore[attr-defined]
+platform.set_reminders = lambda items: platform.reminders.__setitem__(slice(None), items)  # type: ignore[attr-defined]
+platform.reminders_allowed = lambda: True  # type: ignore[attr-defined]
+platform.request_reminders = lambda: None  # type: ignore[attr-defined]
+platform.test_reminder = lambda title, text: None  # type: ignore[attr-defined]
 sys.modules["kioku_platform"] = platform
 flavor = types.ModuleType("kioku_flavor")
 flavor.SCHEME = "ripasso"  # type: ignore[attr-defined]

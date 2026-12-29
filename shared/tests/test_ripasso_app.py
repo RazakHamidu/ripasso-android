@@ -45,7 +45,7 @@ def test_first_start_study_and_update(tmp_path, width) -> None:  # type: ignore[
         shutil.copytree(os.environ["RIPASSO_MAZZI"], data / "ripasso-mazzi")
     results = run(data, addons, "first", width)
     assert not failures(results)
-    assert len(results) == 12
+    assert len(results) == 13
     # the next version of the app brings new code for both add-ons
     for name in ("avanti_indietro", "ripasso_programmato"):
         with open(addons / name / "__init__.py", "a", encoding="utf8") as f:

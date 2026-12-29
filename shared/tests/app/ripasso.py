@@ -424,6 +424,43 @@ def t_about():
     return "licence, credits, source link"
 
 
+def t_reminders():
+    """Reminders: off for a new user, chosen by deck from the gear or the window."""
+    from aqt.qt import Qt, QTime
+    import kioku_platform
+
+    module = sys.modules["ripasso_programmato.notifiche"]
+    check(module.programma == [], "reminders without being asked")
+    first, second = list(imported.values())[:2]
+    actions = gear_menu(col().decks.id_for_name(first))
+    actions["Notifiche: attiva per questo mazzo"].trigger()
+    yield Until(lambda: module.programma, 10, "the reminders")
+    texts = "".join(a["testo"] for a in module.programma)
+    check(first in texts and second not in texts, f"reminders of other decks: {texts[:200]}")
+    check("(R3)" in texts and "(R5)" in texts, "the plan's reviews are not named")
+    check("Notifiche: disattiva per questo mazzo" in gear_menu(col().decks.id_for_name(first)), "gear menu")
+    [a for a in mw.form.menuTools.actions() if a.text().startswith("Notifiche dei ripassi")][0].trigger()
+    yield Until(lambda: windows_of("Notifiche"), 10, "the window")
+    yield 1
+    w = windows_of("Notifiche")[0]
+    if os.path.isdir(WORK):
+        w.grab().save(os.path.join(WORK, "notifiche.png"))
+    check(w.width() <= mw.width() and w.minimumSizeHint().width() <= mw.width(),
+          f"the window needs {w.minimumSizeHint().width()}px of {mw.width()}")
+    rows = {w.mazzi.item(i).text().strip(): w.mazzi.item(i) for i in range(w.mazzi.count())}
+    on = [n for n, r in rows.items() if r.checkState() == Qt.CheckState.Checked]
+    check(on == [first] and {second, FOUR} <= set(rows), f"on: {on} of {list(rows)}")
+    w.mazzi.itemClicked.emit(rows[second])  # a tap on its row
+    w.ora.setTime(QTime(7, 30))
+    w.accept()
+    yield Until(lambda: second in "".join(a["testo"] for a in module.programma), 10, "the second deck")
+    hours = {datetime.datetime.fromtimestamp(a["quando"]).strftime("%H:%M") for a in module.programma}
+    check(hours == {"07:30"}, f"at {hours}")
+    check(FOUR not in "".join(a["testo"] for a in module.programma), "a deck nobody chose")
+    check(kioku_platform.reminders_allowed(), "Android blocks the reminders")
+    return f"{len(module.programma)} days ahead, two decks of {len(rows)}"
+
+
 def t_leave():
     """What an update of the app must not touch."""
     manager = mw.addonManager
@@ -444,6 +481,12 @@ def t_leave():
     box = {}
     QTimer.singleShot(0, lambda: mw.unloadProfile(lambda: box.update(done=True)))
     yield Until(lambda: box, 60, "the profile closed")
+    # ripasso_device.sh closes the app now and waits for the first of these
+    import kioku_platform
+
+    now = int(time.time() * 1000)
+    kioku_platform.set_reminders([{"at": now + s * 1000, "title": t, "text": "Numeri: 3 carte (R2)"}
+                                  for s, t in ((30, "Prova ad app chiusa"), (172800, "Dopodomani"))])
     return "a third add-on, a changed setting; profile closed"
 
 
@@ -480,6 +523,7 @@ FIRST = [
     ("wrong", t_wrong),
     ("width", t_width),
     ("about", t_about),
+    ("reminders", t_reminders),
     ("leave", t_leave),
 ]
 TESTS = FIRST if PHASE == "first" else [("version", t_version), ("kept", t_kept)]

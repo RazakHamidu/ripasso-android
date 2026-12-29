@@ -14,6 +14,8 @@
     <!-- syncs with AnkiWeb (KiokuAnkiWebService) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- reminders of due cards after a restart of the phone (KiokuReminders) -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- a profile can use AnkiDroid's folder in shared storage (kioku/ankidroid.py) -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
@@ -115,6 +117,16 @@
             android:name="io.ankidesk.kioku.KiokuAnkiWebService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <!-- reminders of due cards, with the app closed -->
+        <receiver
+            android:name="io.ankidesk.kioku.KiokuReminders"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"

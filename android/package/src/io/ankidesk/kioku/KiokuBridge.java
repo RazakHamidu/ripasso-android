@@ -227,6 +227,15 @@ public class KiokuBridge {
                 boolean[] s = KiokuAnkiWebService.state();
                 return obj("running", s[0], "pending", s[1]);
             }
+            // reminders of due cards (KiokuReminders)
+            case "reminders.set":
+                KiokuReminders.set(activity, a.getJSONArray("items"));
+                return true;
+            case "reminders.allowed":
+                return KiokuReminders.allowed(activity);
+            case "reminders.test":
+                KiokuReminders.test(activity, a.getString("title"), a.getString("text"));
+                return true;
             case "storage.allFiles":
                 return allFilesAccess();
             case "apps.versions":
@@ -321,6 +330,9 @@ public class KiokuBridge {
 
     private static void dispatchAsync(String method, JSONObject a) throws Exception {
         switch (method) {
+            case "reminders.request":
+                requestNotifications();
+                break;
             case "webview.scripts":
                 page(a).setScripts(a.getJSONArray("scripts"));
                 break;
@@ -647,6 +659,15 @@ public class KiokuBridge {
     private static final int NOTIFICATION_PERMISSION = 0x6b6e;
     private static boolean syncRunning;
     private static String syncText = "";
+
+    private static void requestNotifications() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            activity.requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    NOTIFICATION_PERMISSION);
+        }
+    }
 
     private static void syncService(boolean running, String text) {
         syncRunning = running;

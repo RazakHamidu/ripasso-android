@@ -35,15 +35,30 @@ adb pull $DOCS/kioku-stalls.txt "$OUT/stalls.txt" > /dev/null 2>&1
 adb logcat -d > "$OUT/first.logcat"
 grep -E 'FATAL EXCEPTION|Fatal signal|AndroidRuntime' "$OUT/first.logcat" | head -20
 
+echo "== reminders: with the app closed (t_leave set one 30 s ahead, one in two days)"
+adb shell input keyevent KEYCODE_HOME
+sleep 3
+adb shell am kill $APP
+sleep 1
+adb shell pidof $APP > /dev/null && { echo "!! the app is still running"; status=1; }
+said() { adb shell dumpsys notification --noredact | grep -c "Prova ad app chiusa"; }
+waiting() { adb shell dumpsys alarm | grep -c "io.ankidesk.kioku.REMINDER"; }
+for i in $(seq 1 60); do [ "$(said)" != 0 ] && break; sleep 3; done
+if [ "$(said)" != 0 ]; then echo "  PASS  shown while closed, after $((i * 3)) s"
+else echo "  FAIL  no notification with the app closed"; status=1; fi
+adb shell cmd statusbar expand-notifications; sleep 2; shot notification; adb shell cmd statusbar collapse
+[ "$(waiting)" != 0 ] && echo "  PASS  the next one is set" || { echo "  FAIL  no alarm for the next one"; status=1; }
+adb shell am kill $APP
+
 echo "== update: the APK of the release over the test build"
-adb shell am force-stop $APP
-sleep 2
 before=$(version)
 rm -rf "$OUT/before" "$OUT/after"
 adb shell "ls -la $DOCS $DOCS/Anki2"
 adb pull $DOCS/ "$OUT/before" | tail -2
 adb install -r "$RELEASE" || status=1
 echo "$before -> $(version)"
+sleep 5
+[ "$(waiting)" != 0 ] && echo "  PASS  reminders set again after the update" || { echo "  FAIL  the update lost the reminders"; status=1; }
 adb logcat -c
 adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $ACTIVITY > /dev/null
 sleep 45

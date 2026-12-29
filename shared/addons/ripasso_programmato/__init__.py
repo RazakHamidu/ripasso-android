@@ -5,7 +5,7 @@ from aqt import gui_hooks, mw
 from aqt.qt import QAction, QInputDialog
 from aqt.utils import askUser, showInfo, tooltip
 
-from . import core
+from . import core, notifiche
 
 ADDON = __name__
 
@@ -148,6 +148,7 @@ def menu_ingranaggio(menu, did):
         menu.addAction("Ripasso programmato: disattiva", lambda: disattiva(nome))
     elif not core.antenato_di_gestito(mw.col, cfg, did):
         menu.addAction("Ripasso programmato: attiva su questo mazzo…", lambda: attiva(did))
+    notifiche.menu_ingranaggio(menu, did)
 
 
 # ------------------------------------------------------------------ Giusta / Sbagliata
@@ -193,6 +194,7 @@ _patch_tempi()
 azione = QAction("Ripasso programmato: aggiorna adesso", mw)
 azione.triggered.connect(lambda: sincronizza(mostra=True))
 mw.form.menuTools.addAction(azione)
+notifiche.avvia()
 
 gui_hooks.profile_did_open.append(lambda: sincronizza(mostra=True))
 gui_hooks.sync_did_finish.append(lambda: sincronizza(mostra=False))

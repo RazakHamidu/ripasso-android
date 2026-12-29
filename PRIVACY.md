@@ -11,6 +11,9 @@ Mazzi, immagini, estensioni, impostazioni e il registro degli errori (`kioku.log
 memoria del telefono, nella cartella dell'app. Se disinstalli l'app vengono cancellati. Se il backup
 di Android è attivo, il sistema può copiarne una parte nel tuo account Google.
 
+**Avvisi dei ripassi**: sono spenti finché non li attivi. L'app li calcola e li conserva sul telefono,
+senza inviare nulla. Mostrano il nome dei mazzi scelti e il numero di carte.
+
 ## Quando l'app si collega a Internet
 
 - **Sincronizzazione**, solo se accedi con il tuo account AnkiWeb: credenziali e carte vanno ad
@@ -35,7 +38,9 @@ attivi.
 ## Permessi
 
 - **Internet e stato della rete**: per i collegamenti descritti sopra.
-- **Notifiche e servizi in primo piano**: per mostrare e completare una sincronizzazione in corso.
+- **Notifiche e servizi in primo piano**: per mostrare e completare una sincronizzazione in corso, e
+  per gli avvisi dei ripassi, se li attivi.
+- **Avvio al riavvio del telefono**: per rimettere in programma gli avvisi dei ripassi. L'app non si apre.
 - **Accesso a tutti i file**: solo per usare la cartella di AnkiDroid, se scegli quella funzione.
 
 ## Contatti

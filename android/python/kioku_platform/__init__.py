@@ -29,11 +29,15 @@ __all__ = [
     "open_folder",
     "pick_files",
     "prepare",
+    "reminders_allowed",
     "request_all_files_access",
+    "request_reminders",
     "save_path",
     "screenshot",
     "set_cookie",
+    "set_reminders",
     "sync_server_running",
+    "test_reminder",
     "tts_player",
     "watch_gamepads",
 ]
@@ -334,6 +338,33 @@ def ankiweb_sync_running(running: bool, title: str = "") -> None:
     from . import bridge
 
     bridge.call("ankiWebService", running=running, title=title)
+
+
+def set_reminders(items: list[dict]) -> None:
+    """Notifications Android shows with the app closed, instead of the ones
+    set before: {"at": ms, "title", "text"}, in order (KiokuReminders.java)."""
+    from . import bridge
+
+    bridge.call("reminders.set", items=items)
+
+
+def reminders_allowed() -> bool:
+    from . import bridge
+
+    return bool(bridge.call("reminders.allowed"))
+
+
+def request_reminders() -> None:
+    """Android 13+ asks the user to allow notifications."""
+    from . import bridge
+
+    bridge.call("reminders.request")
+
+
+def test_reminder(title: str, text: str) -> None:
+    from . import bridge
+
+    bridge.call("reminders.test", title=title, text=text)
 
 
 def _on_sync_stop(event: dict) -> None:

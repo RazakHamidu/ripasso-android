@@ -7,6 +7,8 @@ su Android l'app Anki per computer (`aqt`, Qt 6 e il motore in Rust). In più:
 
 - **Ripasso programmato R1-R5**: calendario fisso di cinque ripassi dal giorno di studio, con
   R5 anticipato se c'è una verifica. Si attiva dall'ingranaggio accanto al mazzo.
+- **Notifiche dei ripassi** (dalla 1.1.0): un avviso al giorno, anche ad app chiusa, solo per i mazzi scelti.
+  La stessa estensione funziona in Anki per computer.
 - **Avanti e indietro**: i pulsanti ◀ ▶ per scorrere le carte senza rispondere.
 
 Sono due normali estensioni di Anki: da Strumenti › Componenti aggiuntivi si possono
