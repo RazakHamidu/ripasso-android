@@ -47,7 +47,7 @@ jobs:
       - name: Start Android
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq adb "linux-modules-extra-$(uname -r)" > /dev/null
+          sudo apt-get install -y -qq adb > /dev/null
           sudo modprobe binder_linux devices=binder,hwbinder,vndbinder
           docker run -d --name android --privileged -p 127.0.0.1:5600:5555 \
             redroid/redroid:${{ matrix.android }}.0.0-latest \
