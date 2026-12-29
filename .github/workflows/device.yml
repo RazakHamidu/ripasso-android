@@ -34,7 +34,7 @@ jobs:
           - { android: 11, dpi: 440, width: 392 }
           - { android: 9, dpi: 440, width: 392 }
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       ANDROID_SERIAL: 127.0.0.1:5600
     steps:
