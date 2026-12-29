@@ -39,12 +39,21 @@ echo "== reminders: in the background, then with the app closed (set by t_leave)
 said() { adb shell dumpsys notification --noredact | grep -c "$1"; }
 waiting() { adb shell dumpsys alarm | grep -c "io.ankidesk.kioku.REMINDER"; }
 adb shell input keyevent KEYCODE_HOME
-for i in $(seq 1 40); do [ "$(said "Prova in secondo piano")" != 0 ] && break; sleep 3; done
+left=
+for i in $(seq 1 40); do
+  if [ -z "$left" ] && adb logcat -d | grep -q "Activity stop timeout.*$APP"; then
+    left=stuck  # where, before Android ends it
+    echo "!! the app got stuck leaving the screen"
+    pid=$(adb shell pidof $APP | tr -d '\r')
+    adb shell "debuggerd -b $pid" > "$OUT/stacks-background.txt" 2>&1
+    adb shell "debuggerd -j $pid" > "$OUT/java-background.txt" 2>&1
+  fi
+  [ "$(said "Prova in secondo piano")" != 0 ] && break; sleep 3
+done
 if [ "$(said "Prova in secondo piano")" != 0 ]; then echo "  PASS  shown in the background, after $((i * 3)) s"
 else
   echo "  FAIL  no notification with the app in the background"; status=1
   adb shell dumpsys alarm | grep -B2 -A8 "io.ankidesk.kioku.REMINDER" > "$OUT/alarms-background.txt"
-  adb shell "debuggerd -b \$(pidof $APP); debuggerd -j \$(pidof $APP)" > "$OUT/stacks-background.txt" 2>&1
   adb logcat -d > "$OUT/background.logcat"
 fi
 for _ in $(seq 1 10); do  # Android refuses while the app is still leaving the screen

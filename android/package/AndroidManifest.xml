@@ -121,6 +121,7 @@
         <!-- reminders of due cards, with the app closed -->
         <receiver
             android:name="io.ankidesk.kioku.KiokuReminders"
+            android:process=":reminders"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

@@ -8,8 +8,12 @@ import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
+import android.util.AtomicFile;
 import android.util.Log;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -21,6 +25,10 @@ import org.json.JSONObject;
  * change. They are kept here; an alarm wakes this receiver for the next one.
  * Android forgets alarms at a restart and at an update of the app: it is
  * called then too.
+ *
+ * Alarms arrive in a process of their own (AndroidManifest.xml): the app's may
+ * be busy or stuck in the background, and Android would drop the reminder and
+ * end the app. The two processes share files; preferences are cached in each.
  */
 public class KiokuReminders extends BroadcastReceiver {
     private static final String TAG = "Kioku";
@@ -28,7 +36,8 @@ public class KiokuReminders extends BroadcastReceiver {
     private static final String CHANNEL = "reminders";
     private static final int NOTIFICATION = 0x6b72;
     private static final int TEST_NOTIFICATION = 0x6b73;
-    private static final String PREFS = "reminders";
+    private static final String ITEMS = "reminders.json";  // written by the app
+    private static final String SHOWN = "reminders-shown";  // by the receiver: the last one's time
     // Android may deliver an alarm a little early or late
     private static final long EARLY_MS = 30_000;
     private static final long WINDOW_MS = 10 * 60_000;
@@ -37,7 +46,7 @@ public class KiokuReminders extends BroadcastReceiver {
 
     /** From KiokuBridge: the reminders from now on, instead of the old ones. */
     static synchronized void set(Context context, JSONArray items) {
-        prefs(context).edit().putString("items", items.toString()).apply();
+        write(context, ITEMS, items.toString());
         // the app is open: what the last one said is out of date
         manager(context).cancel(NOTIFICATION);
         schedule(context, items);
@@ -60,7 +69,7 @@ public class KiokuReminders extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         synchronized (KiokuReminders.class) {
             try {
-                JSONArray items = new JSONArray(prefs(context).getString("items", "[]"));
+                JSONArray items = new JSONArray(read(context, ITEMS, "[]"));
                 showDue(context, items);
                 schedule(context, items);
             } catch (JSONException e) {
@@ -71,7 +80,7 @@ public class KiokuReminders extends BroadcastReceiver {
 
     private static void showDue(Context context, JSONArray items) throws JSONException {
         long now = System.currentTimeMillis();
-        long shown = prefs(context).getLong("shown", 0);
+        long shown = shown(context);
         JSONObject due = null;
         for (int i = 0; i < items.length(); i++) {
             JSONObject item = items.getJSONObject(i);
@@ -81,7 +90,7 @@ public class KiokuReminders extends BroadcastReceiver {
             }
         }
         if (due != null) {
-            prefs(context).edit().putLong("shown", due.getLong("at")).apply();
+            write(context, SHOWN, Long.toString(due.getLong("at")));
             show(context, NOTIFICATION, due.getString("title"), due.getString("text"));
         }
     }
@@ -93,10 +102,11 @@ public class KiokuReminders extends BroadcastReceiver {
     private static void schedule(Context context, JSONArray items) {
         AlarmManager alarms = context.getSystemService(AlarmManager.class);
         long after = System.currentTimeMillis() + EARLY_MS;
+        long shown = shown(context);
         long next = 0;
         for (int i = 0; i < items.length() && next == 0; i++) {
             long at = items.optJSONObject(i).optLong("at");
-            if (at > after || at > prefs(context).getLong("shown", 0) && at > System.currentTimeMillis()) {
+            if (at > after || at > shown && at > System.currentTimeMillis()) {
                 next = at;
             }
         }
@@ -145,7 +155,39 @@ public class KiokuReminders extends BroadcastReceiver {
         return context.getSystemService(NotificationManager.class);
     }
 
-    private static SharedPreferences prefs(Context context) {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    private static long shown(Context context) {
+        try {
+            return Long.parseLong(read(context, SHOWN, "0"));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    // not in backups: another phone's reminders are of no use
+    private static AtomicFile file(Context context, String name) {
+        return new AtomicFile(new File(context.getNoBackupFilesDir(), name));
+    }
+
+    private static String read(Context context, String name, String otherwise) {
+        try {
+            return new String(file(context, name).readFully(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            return otherwise;  // none yet
+        }
+    }
+
+    private static void write(Context context, String name, String text) {
+        AtomicFile file = file(context, name);
+        FileOutputStream out = null;
+        try {
+            out = file.startWrite();
+            out.write(text.getBytes(StandardCharsets.UTF_8));
+            file.finishWrite(out);
+        } catch (IOException e) {
+            Log.e(TAG, "reminders", e);
+            if (out != null) {
+                file.failWrite(out);
+            }
+        }
     }
 }
