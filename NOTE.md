@@ -31,6 +31,7 @@ Identificativo dell'app: `io.github.razakhamidu.ripasso` (definitivo dopo la pri
 - Android 12 in redroid si blocca se una finestra viene chiusa mentre Android la disegna per la
   prima volta: due thread si aspettano nel driver grafico simulato (ANGLE). Succede con qualsiasi
   finestra, non dopo un secondo. Su un telefono non è stato né visto né escluso.
+- Provata su un telefono vero dall'autore il 29 dicembre 2026 (1.0.0), senza problemi.
 
 ## Pubblicare una versione
 
@@ -44,10 +45,9 @@ possono pubblicare aggiornamenti.
 
 ## Manca
 
-1. Provare l'app su un telefono vero.
-2. Rendere disponibile il codice sorgente a chi riceve l'app (AGPL-3.0): finché il repository è
+1. Rendere disponibile il codice sorgente a chi riceve l'app (AGPL-3.0): finché il repository è
    privato, i link al codice e alla privacy non si aprono per gli altri.
-3. Per il Play Store, che non è stato preparato: serve un file `.aab`, e il permesso
+2. Per il Play Store, che non è stato preparato: serve un file `.aab`, e il permesso
    `MANAGE_EXTERNAL_STORAGE` (cartella di AnkiDroid) va giustificato o tolto.
 
 I messaggi delle estensioni sono solo in italiano; quelli aggiunti da Kioku solo in inglese.

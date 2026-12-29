@@ -1,7 +1,5 @@
 Prima versione di Ripasso: Anki per computer sul telefono Android, con i ripassi programmati già pronti.
 
-> **Prima di pubblicare questa bozza:** l'app va provata su un telefono vero. Poi togli questa nota.
-
 ## Novità
 
 - **Ripasso programmato R1-R5** già installato: cinque ripassi a date fisse (giorno di studio, +1, +4, +11, +41 giorni) e due soli pulsanti, ✗ Sbagliata e ✓ Giusta. R5 si anticipa se imposti la data di una verifica.
