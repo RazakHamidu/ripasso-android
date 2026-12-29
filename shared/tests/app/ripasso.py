@@ -481,12 +481,14 @@ def t_leave():
     box = {}
     QTimer.singleShot(0, lambda: mw.unloadProfile(lambda: box.update(done=True)))
     yield Until(lambda: box, 60, "the profile closed")
-    # ripasso_device.sh closes the app now and waits for the first of these
+    # ripasso_device.sh waits for the first of these with the app in the
+    # background, then closes it and waits for the second
     import kioku_platform
 
     now = int(time.time() * 1000)
     kioku_platform.set_reminders([{"at": now + s * 1000, "title": t, "text": "Numeri: 3 carte (R2)"}
-                                  for s, t in ((30, "Prova ad app chiusa"), (172800, "Dopodomani"))])
+                                  for s, t in ((25, "Prova in secondo piano"), (150, "Prova ad app chiusa"),
+                                               (172800, "Dopodomani"))])
     return "a third add-on, a changed setting; profile closed"
 
 

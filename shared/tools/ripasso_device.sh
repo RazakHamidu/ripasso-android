@@ -35,20 +35,28 @@ adb pull $DOCS/kioku-stalls.txt "$OUT/stalls.txt" > /dev/null 2>&1
 adb logcat -d > "$OUT/first.logcat"
 grep -E 'FATAL EXCEPTION|Fatal signal|AndroidRuntime' "$OUT/first.logcat" | head -20
 
-echo "== reminders: with the app closed (t_leave set one 30 s ahead, one in two days)"
+echo "== reminders: in the background, then with the app closed (set by t_leave)"
+said() { adb shell dumpsys notification --noredact | grep -c "$1"; }
+waiting() { adb shell dumpsys alarm | grep -c "io.ankidesk.kioku.REMINDER"; }
 adb shell input keyevent KEYCODE_HOME
+for i in $(seq 1 40); do [ "$(said "Prova in secondo piano")" != 0 ] && break; sleep 3; done
+if [ "$(said "Prova in secondo piano")" != 0 ]; then echo "  PASS  shown in the background, after $((i * 3)) s"
+else
+  echo "  FAIL  no notification with the app in the background"; status=1
+  adb shell dumpsys alarm | grep -B2 -A8 "io.ankidesk.kioku.REMINDER" > "$OUT/alarms-background.txt"
+  adb shell "debuggerd -b \$(pidof $APP); debuggerd -j \$(pidof $APP)" > "$OUT/stacks-background.txt" 2>&1
+  adb logcat -d > "$OUT/background.logcat"
+fi
 for _ in $(seq 1 10); do  # Android refuses while the app is still leaving the screen
   sleep 2; adb shell am kill $APP; sleep 1
   adb shell pidof $APP > /dev/null || break
 done
 adb shell pidof $APP > /dev/null && { echo "!! the app is still running"; status=1; }
 adb shell dumpsys alarm | grep -B2 -A8 "io.ankidesk.kioku.REMINDER" > "$OUT/alarms.txt"
-said() { adb shell dumpsys notification --noredact | grep -c "Prova ad app chiusa"; }
-waiting() { adb shell dumpsys alarm | grep -c "io.ankidesk.kioku.REMINDER"; }
 # Android 12+ may deliver an alarm that is not exact up to 10 minutes late
-for i in $(seq 1 220); do [ "$(said)" != 0 ] && break; sleep 3; done
+for i in $(seq 1 220); do [ "$(said "Prova ad app chiusa")" != 0 ] && break; sleep 3; done
 adb logcat -d > "$OUT/reminder.logcat"
-if [ "$(said)" != 0 ]; then echo "  PASS  shown while closed, after $((i * 3)) s"
+if [ "$(said "Prova ad app chiusa")" != 0 ]; then echo "  PASS  shown while closed, after $((i * 3)) s"
 else echo "  FAIL  no notification with the app closed"; status=1; fi
 adb shell cmd statusbar expand-notifications; sleep 2; shot notification; adb shell cmd statusbar collapse
 [ "$(waiting)" != 0 ] && echo "  PASS  the next one is set" || { echo "  FAIL  no alarm for the next one"; status=1; }
