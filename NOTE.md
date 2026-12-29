@@ -1,10 +1,10 @@
-# Ripasso: stato del lavoro (28 dicembre 2026)
+# Ripasso: stato del lavoro (29 dicembre 2026)
 
 Base: [krmanik/kioku](https://github.com/krmanik/kioku), commit `953943b` (26/12/2026, dopo la
 0.2.15), con Anki 26.11. Le modifiche sono nel ramo `main`, in cima alla storia di Kioku.
 Identificativo dell'app: `io.github.razakhamidu.ripasso` (definitivo dopo la prima pubblicazione).
 
-## Fatto
+## Com'è fatta
 
 - Variante `KIOKU_FLAVOR=ripasso` (`shared/ripasso.env`): nome, identificativo, icona, schema
   dei link e indirizzo degli aggiornamenti propri. Nei messaggi «Kioku» diventa «Ripasso»
@@ -12,37 +12,42 @@ Identificativo dell'app: `io.github.razakhamidu.ripasso` (definitivo dopo la pri
 - Estensioni in `shared/addons/`, installate e aggiornate da
   `shared/python/kioku/bundledaddons.py`: mantiene impostazioni e `user_files`, e non
   reinstalla quelle eliminate dall'utente. La configurazione inclusa non contiene mazzi personali.
-- «Avanti e indietro»: Anki nascondeva i due pulsanti sotto i 583 px. Ora restano come ◀ ▶.
-- Workflow GitHub: `android.yml` (APK a ogni push su `main`, bozza di release a ogni tag `v*`)
-  e `tests.yml`. Rimossi quelli di iOS, Termux, Docker, manuale e release di Kioku.
-- `README.md` e `PRIVACY.md` in italiano, licenza AGPL-3.0 invariata.
+- `shared/python/kioku/about.py`: Aiuto › Informazioni su Ripasso (licenza, crediti, codice
+  sorgente). Tiene spento il controllo aggiornamenti di Anki, che invia un codice dell'installazione.
+- `shared/python/kioku/webscripts.py`: l'elenco dei mazzi e la pagina del mazzo stanno nello
+  schermo in italiano.
 
-## Verificato
+## Prove
 
-- `shared/tests/run.sh` su Linux: 465 test superati, 2 saltati, 1 escluso
-  (`test_ios_menu_bar_rows_and_key_commands`, che richiede macOS).
-- Prova in Anki 26.11 per computer, finestra di 360 px: estensioni caricate, due mazzi importati,
-  attivazione di R1-R5, Avanti/Indietro, risposta, Annulla, quattro pulsanti dentro lo schermo.
+- `shared/tests/run.sh`: i test di Kioku e quelli di Ripasso (`test_ripasso_app.py`, in Anki per
+  computer a 320, 360 e 412 px). Workflow `tests.yml`.
+- `shared/tests/app/ripasso.py`, dentro l'app su Android 9, 11, 12 e 14 con processore arm64
+  (contenitori redroid): primo avvio, importazione, Giusta/Sbagliata, frecce, date R1-R5, poi
+  l'APK della release installato sopra senza perdite. Workflow `device.yml`; si può avviare a mano
+  su un APK già compilato, con il numero della sua esecuzione.
+- I mazzi delle prove sono generati. Per usare quelli veri: `RIPASSO_MAZZI=<cartella>`.
+- L'emulatore di Google (x86_64) non serve: anche Kioku originale si chiude, perché la sua
+  traduzione di arm64 non regge Qt.
+- Android 12 in redroid si blocca se una finestra viene chiusa mentre Android la disegna per la
+  prima volta: due thread si aspettano nel driver grafico simulato (ANGLE). Succede con qualsiasi
+  finestra, non dopo un secondo. Su un telefono non è stato né visto né escluso.
 
-## Non verificato
+## Pubblicare una versione
 
-- **L'APK non è mai stato compilato e l'app non è mai stata avviata su Android.**
-- I due workflow non sono mai stati eseguiti.
-- In quella prova, a 360 px e in italiano, «Studia adesso» nella pagina del mazzo e l'ultima
-  colonna dell'elenco mazzi uscivano dal bordo. Era il motore web del computer, con solo una parte
-  degli adattamenti di Kioku: da controllare sul telefono.
+1. Scrivi `docs/ripasso/novita-X.Y.Z.md`.
+2. `git tag vX.Y.Z && git push origin vX.Y.Z` (solo quel tag: gli altri tag locali sono di Kioku).
+3. `android.yml` compila, controlla il certificato di firma e crea la release **in bozza**.
+
+La chiave di firma è fuori dal repository; nei secret ci sono `KIOKU_KEYSTORE_BASE64`,
+`KIOKU_KEYSTORE_PASSWORD`, `KIOKU_KEY_ALIAS` e `KIOKU_KEY_PASSWORD`. Senza la chiave non si
+possono pubblicare aggiornamenti.
 
 ## Manca
 
-1. Creare il repository `RazakHamidu/ripasso-android` e caricare il codice
-   (l'indirizzo è già in `shared/ripasso.env`, `README.md` e `PRIVACY.md`).
-2. Compilare l'APK con Actions › Android APK e provarlo su un telefono arm64 con Android 9+.
-3. Creare una chiave di firma, conservarne una copia sicura e inserirla nei secret
-   `KIOKU_KEYSTORE_BASE64`, `KIOKU_KEYSTORE_PASSWORD`, `KIOKU_KEY_ALIAS`, `KIOKU_KEY_PASSWORD`.
-   Senza secret le compilazioni usano una chiave di prova e le release si fermano. Non mettere
-   mai la chiave nel repository.
-4. Rendere disponibile il codice sorgente a chi riceve l'app (AGPL-3.0).
-5. Per il Play Store, che non è stato preparato: serve un file `.aab`, e il permesso
+1. Provare l'app su un telefono vero.
+2. Rendere disponibile il codice sorgente a chi riceve l'app (AGPL-3.0): finché il repository è
+   privato, i link al codice e alla privacy non si aprono per gli altri.
+3. Per il Play Store, che non è stato preparato: serve un file `.aab`, e il permesso
    `MANAGE_EXTERNAL_STORAGE` (cartella di AnkiDroid) va giustificato o tolto.
 
 I messaggi delle estensioni sono solo in italiano; quelli aggiunti da Kioku solo in inglese.

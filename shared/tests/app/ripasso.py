@@ -419,6 +419,7 @@ def t_about():
     for word in ("AGPL", "Kioku", "versione modificata", "non è affiliato",
                  "https://github.com/RazakHamidu/ripasso-android"):
         check(word in text, f"{word!r} is missing")
+    yield 1  # as a finger: closing a window while Android first draws it can hang (NOTE.md)
     close_extra_windows()
     return "licence, credits, source link"
 
