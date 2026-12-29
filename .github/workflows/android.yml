@@ -28,7 +28,7 @@ permissions:
 
 concurrency:
   group: android-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 jobs:
   apk:
@@ -145,8 +145,14 @@ jobs:
           # versionCode: must grow with every release, or Android refuses the
           # update. Hours since 1970: run numbers don't work, as release.yml's
           # and this workflow's are counted apart.
-          KIOKU_BUILD=$(( $(date +%s) / 3600 )) tools/build.sh
-          mkdir -p dist
+          build=$(( $(date +%s) / 3600 ))
+          mkdir -p dist test
+          # first the same app with the test channel (devtools.py), for
+          # emulator.yml: one versionCode older, so the released APK can then
+          # be installed over it, as an update
+          KIOKU_DEV_BUILD=1 KIOKU_BUILD=$(( build - 1 )) tools/build.sh
+          mv "build/$BUILT-$KIOKU_VERSION.apk" test/Ripasso-test.apk
+          KIOKU_BUILD=$build tools/build.sh
           cp "build/$BUILT-$KIOKU_VERSION.apk" "dist/$NAME-$KIOKU_VERSION-arm64.apk"
           (cd dist && sha256sum ./*.apk > "$SUMS")
           ls -l dist
@@ -161,6 +167,16 @@ jobs:
           name: Ripasso-Android-${{ steps.version.outputs.version }}
           path: android/dist/
           compression-level: 0
+          retention-days: 3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-apk
+          path: |
+            android/test/
+            android/dist/
+          compression-level: 0
+          retention-days: 3
 
       - name: Attach to the release
         if: steps.version.outputs.tag != ''
