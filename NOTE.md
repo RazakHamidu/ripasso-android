@@ -31,7 +31,7 @@ Identificativo dell'app: `io.github.razakhamidu.ripasso` (definitivo dopo la pri
 - Android 12 in redroid si blocca se una finestra viene chiusa mentre Android la disegna per la
   prima volta: due thread si aspettano nel driver grafico simulato (ANGLE). Succede con qualsiasi
   finestra, non dopo un secondo. Su un telefono non è stato né visto né escluso.
-- Provata su un telefono vero dall'autore il 29 dicembre 2026 (1.0.0), senza problemi.
+- Provata su un telefono vero dall'autore il 29 dicembre 2026 (1.0.0 e 1.1.0), senza problemi.
 
 ## Pubblicare una versione
 
