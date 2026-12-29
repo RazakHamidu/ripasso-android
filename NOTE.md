@@ -45,11 +45,18 @@ possono pubblicare aggiornamenti.
 
 ## Manca
 
-1. Rendere disponibile il codice sorgente a chi riceve l'app (AGPL-3.0): finché il repository è
-   privato, i link al codice e alla privacy non si aprono per gli altri.
-2. Per il Play Store, che non è stato preparato: serve un file `.aab`, e il permesso
+1. Per il Play Store, che non è stato preparato: serve un file `.aab`, e il permesso
    `MANAGE_EXTERNAL_STORAGE` (cartella di AnkiDroid) va giustificato o tolto.
 
 I messaggi delle estensioni sono solo in italiano; quelli aggiunti da Kioku solo in inglese.
 I file extra per le estensioni si scaricano ancora dal repository di Kioku (`packs.json`).
 La cartella `termux/third_party/termux-x11` è vuota: è un sottomodulo che Android non usa.
+
+## Notifiche (1.1.0)
+
+- Lo stesso blocco di ANGLE su Android 12 può capitare anche uscendo dall'app («Activity stop
+  timeout» nel log): Qt distrugge una finestra mentre Android rilascia la sua superficie
+  (`SurfaceTexture.release` aspetta in `EGL_GetError`). Per questo gli avvisi girano nel processo
+  `:reminders`: arrivano anche se quello dell'app è fermo. Non visto su Android 9, 11 e 14; non si può
+  escludere su telefoni che usano ANGLE.
+- Una volta redroid 9 si è fermato caricando l'app, prima del nostro codice (`SuspendAll` in ART).
