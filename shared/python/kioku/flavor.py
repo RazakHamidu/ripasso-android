@@ -12,3 +12,6 @@ except ImportError:
 SCHEME: str = getattr(_flavor, "SCHEME", "kioku")
 # Where Anki's update prompts send the user (a release has both of Kioku's apps)
 RELEASES: str = getattr(_flavor, "RELEASES", "") or "https://github.com/krmanik/kioku/releases/latest"
+# The app's own source and version, for its About (kioku/about.py)
+SOURCE: str = getattr(_flavor, "SOURCE", "")
+VERSION: str = getattr(_flavor, "VERSION", "")

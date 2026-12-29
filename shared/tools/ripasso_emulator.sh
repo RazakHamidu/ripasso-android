@@ -1,0 +1,51 @@
+#!/bin/bash
+# The emulator part of .github/workflows/emulator.yml, on the emulator or phone
+# adb sees: ripasso_emulator.sh <folder of the test-apk artifact>
+# Writes screenshots, logs and results to out/. Removes an installed Ripasso.
+set -uo pipefail
+APKS=$1
+APP=io.github.razakhamidu.ripasso
+ACTIVITY=$APP/io.ankidesk.kioku.KiokuActivity
+DOCS=/sdcard/Android/data/$APP/files
+TOOLS=$(cd "$(dirname "$0")" && pwd)
+OUT=out
+mkdir -p "$OUT"
+TEST=$(find "$APKS" -name 'Ripasso-test.apk' | head -1)
+RELEASE=$(find "$APKS" -name 'Ripasso-Android-*.apk' | head -1)
+status=0
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
+version() { adb shell dumpsys package $APP | grep -m1 -o 'versionCode=[0-9]*'; }
+
+adb shell getprop ro.product.cpu.abilist
+adb uninstall $APP > /dev/null 2>&1
+adb install "$TEST" || exit 1
+adb logcat -c
+( for i in $(seq 1 40); do sleep 15; shot "test-$(printf %02d "$i")"; done ) &
+shots=$!
+KIOKU_FLAVOR=ripasso READY_TIMEOUT=420 python3 "$TOOLS/ripasso_apptest.py" first | tee "$OUT/first.txt"
+[ "${PIPESTATUS[0]}" = 0 ] || status=1
+kill $shots 2> /dev/null
+adb pull $DOCS/kioku.log "$OUT/first.log" > /dev/null 2>&1
+adb logcat -d > "$OUT/first.logcat"
+grep -E 'FATAL EXCEPTION|Fatal signal|AndroidRuntime' "$OUT/first.logcat" | head -20
+
+echo "== update: the APK of the release over the test build"
+adb shell am force-stop $APP
+sleep 2
+before=$(version)
+rm -rf "$OUT/before" "$OUT/after"
+adb pull $DOCS/ "$OUT/before" > /dev/null 2>&1
+adb install -r "$RELEASE" || status=1
+echo "$before -> $(version)"
+adb logcat -c
+adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n $ACTIVITY > /dev/null
+sleep 90
+shot release
+adb shell pidof $APP > /dev/null || { echo "!! the released app is not running"; status=1; }
+adb logcat -d > "$OUT/release.logcat"
+adb shell am force-stop $APP
+adb pull $DOCS/ "$OUT/after" > /dev/null 2>&1
+cp "$OUT/after/kioku.log" "$OUT/release.log" 2> /dev/null
+python3 "$TOOLS/ripasso_kept.py" "$OUT/before" "$OUT/after" || status=1
+rm -rf "$OUT/before" "$OUT/after"
+exit $status

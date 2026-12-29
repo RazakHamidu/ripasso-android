@@ -63,6 +63,8 @@ if [ -n "${KIOKU_FLAVOR:-}" ]; then
 """Written by shared/tools/prepare_site.sh from shared/$KIOKU_FLAVOR.env."""
 SCHEME = "$KIOKU_SCHEME"
 RELEASES = "${KIOKU_RELEASES_URL:-}"
+SOURCE = "${KIOKU_SOURCE_URL:-}"
+VERSION = "${KIOKU_VERSION:-}"
 EOF_FLAVOR
 fi
 # add-ons that come with the app (kioku/bundledaddons.py)

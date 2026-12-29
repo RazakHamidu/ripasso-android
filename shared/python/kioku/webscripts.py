@@ -438,6 +438,11 @@ PHONE_CSS = "".join(_rule(r) for r in (
     "  $deck_table .count { min-width: 2em; }",
     "  $deck_table td, $deck_table th { padding-left: 4px !important; padding-right: 4px !important; }",
     "  $deck_body { margin-left: 0.5em; margin-right: 0.5em; }",
+    # Ripasso: Italian's longer headers (Impara, Ripasso) pushed the gears off
+    # a 360 px screen, and Anki's 400 px wide overview table Studia adesso
+    "  $deck_table th { font-size: 0.75em; }",
+    "  $deck_table .decktd { max-width: calc(100vw - 14.5em); }",
+    "  table[width='400'] { width: auto; max-width: 100%; }",
     f"  $other_table {{ {WIDE_TABLE} }}",
     # the top bar's links (Decks, Add, Browse, Stats, Sync) didn't wrap and
     # sat in the middle third of a grid: long labels (Russian: Синхронизация)

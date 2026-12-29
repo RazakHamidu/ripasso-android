@@ -3,7 +3,7 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
     paths: ["shared/**", "android/**", ".github/workflows/tests.yml"]
   pull_request:
 

@@ -1,26 +1,44 @@
 # Informativa sulla privacy di Ripasso
 
-Ultimo aggiornamento: 28 dicembre 2026
+Ultimo aggiornamento: 29 dicembre 2026
 
-Ripasso non raccoglie, conserva o condivide dati personali. Non contiene pubblicità,
-statistiche d'uso o tracciamento, e non richiede un account proprio.
+Chi sviluppa Ripasso non riceve nessun tuo dato. L'app non contiene pubblicità, statistiche d'uso o
+tracciamento, e non richiede un account proprio.
 
-**I tuoi dati.** Mazzi, immagini, estensioni e impostazioni restano nella memoria del telefono.
-Se il backup di Android è attivo, il sistema può includerli nel backup del tuo account Google.
+## I tuoi dati
 
-**Connessioni.** Ripasso si collega a Internet per:
+Mazzi, immagini, estensioni, impostazioni e il registro degli errori (`kioku.log`) restano nella
+memoria del telefono, nella cartella dell'app. Se disinstalli l'app vengono cancellati. Se il backup
+di Android è attivo, il sistema può copiarne una parte nel tuo account Google.
 
-- sincronizzare con AnkiWeb, se accedi con il tuo account AnkiWeb (gestito da Ankitects, con la
-  [sua informativa](https://ankiweb.net/account/privacy));
-- controllare se c'è una nuova versione di Anki o delle estensioni;
-- scaricare mazzi, estensioni e i file aggiuntivi che alcune estensioni richiedono (da AnkiWeb
-  e da GitHub);
-- mostrare contenuti online inseriti nelle tue carte.
+## Quando l'app si collega a Internet
 
-Le estensioni che installi tu sono programmi di terzi e possono collegarsi ai loro servizi. Il
-server di sincronizzazione locale accetta connessioni solo se lo attivi.
+- **Sincronizzazione**, solo se accedi con il tuo account AnkiWeb: credenziali e carte vanno ad
+  AnkiWeb, gestito da Ankitects ([la sua informativa](https://ankiweb.net/account/privacy)).
+- **Estensioni scaricate da AnkiWeb**: circa una volta al giorno Anki chiede ad AnkiWeb se sono
+  aggiornate, inviando i loro numeri. Si spegne in Strumenti › Preferenze. Le due estensioni già
+  incluse non si collegano a Internet e si aggiornano con l'app.
+- **Mazzi, estensioni e file aggiuntivi che scegli di scaricare**, da AnkiWeb e da GitHub.
+- **Contenuti online nelle tue carte**, come immagini, audio o caratteri.
 
-**Accesso ai file.** Il permesso «Accesso a tutti i file» serve solo a usare la cartella di
-AnkiDroid, se scegli quella funzione.
+Come in ogni collegamento, il servizio contattato vede il tuo indirizzo IP.
 
-**Contatti.** [Apri una segnalazione](https://github.com/RazakHamidu/ripasso-android/issues).
+**Controllo aggiornamenti di Anki: spento.** Anki per computer, a ogni avvio, invia ad Ankitects la
+versione, il sistema operativo e un codice casuale che identifica l'installazione. In Ripasso questo
+controllo è disattivato. Parte solo se lo accendi tu in Preferenze o scegli «Controlla aggiornamenti»
+nel menu.
+
+Le **estensioni che installi tu** sono programmi di terzi e possono collegarsi ai loro servizi. Il
+**server di sincronizzazione locale** e il collegamento con altre app accettano connessioni solo se li
+attivi.
+
+## Permessi
+
+- **Internet e stato della rete**: per i collegamenti descritti sopra.
+- **Notifiche e servizi in primo piano**: per mostrare e completare una sincronizzazione in corso.
+- **Accesso a tutti i file**: solo per usare la cartella di AnkiDroid, se scegli quella funzione.
+
+## Contatti
+
+[Apri una segnalazione](https://github.com/RazakHamidu/ripasso-android/issues). Le modifiche a questa
+informativa si vedono nella storia di questo file.
