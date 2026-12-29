@@ -26,6 +26,7 @@ KIOKU_FLAVOR=ripasso READY_TIMEOUT=240 python3 "$TOOLS/ripasso_apptest.py" first
 [ "${PIPESTATUS[0]}" = 0 ] || status=1
 kill $shots 2> /dev/null
 adb pull $DOCS/kioku.log "$OUT/first.log" > /dev/null 2>&1
+adb pull $DOCS/kioku-stalls.txt "$OUT/stalls.txt" > /dev/null 2>&1
 adb logcat -d > "$OUT/first.logcat"
 grep -E 'FATAL EXCEPTION|Fatal signal|AndroidRuntime' "$OUT/first.logcat" | head -20
 

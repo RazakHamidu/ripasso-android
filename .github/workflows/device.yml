@@ -31,6 +31,7 @@ jobs:
           # width: CSS pixels, 1080 * 160 / dpi
           - { android: 14, dpi: 480, width: 360 }
           - { android: 12, dpi: 440, width: 392 }
+          - { android: 11, dpi: 440, width: 392 }
           - { android: 9, dpi: 440, width: 392 }
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 25
@@ -53,12 +54,16 @@ jobs:
             redroid/redroid:${{ matrix.android }}.0.0-latest \
             androidboot.redroid_width=1080 androidboot.redroid_height=2340 \
             androidboot.redroid_dpi=${{ matrix.dpi }} androidboot.redroid_gpu_mode=guest > /dev/null
+          sleep 15
           for _ in $(seq 1 60); do
             timeout 5 adb connect $ANDROID_SERIAL > /dev/null || true
             [ "$(timeout 5 adb shell getprop sys.boot_completed 2> /dev/null)" = 1 ] && break
             sleep 2
           done
-          timeout 10 adb shell getprop ro.build.version.release
+          adb devices
+          timeout 10 adb shell getprop ro.build.version.release || {
+            docker ps -a; docker logs android 2>&1 | tail -20
+            docker exec android logcat -d 2>&1 | grep -E " [EF] " | tail -40; exit 1; }
           timeout 10 adb shell dumpsys webviewupdate | grep -i "current webview" || true
       - run: bash shared/tools/ripasso_device.sh apk
       - uses: actions/upload-artifact@v4

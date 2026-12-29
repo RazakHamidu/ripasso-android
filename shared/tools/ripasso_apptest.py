@@ -11,8 +11,10 @@ when a test fails, 2 when the app can't be reached."""
 from __future__ import annotations
 
 import os
+import re
 import sys
 import tempfile
+import time
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(os.path.dirname(TOOLS), "tests", "app")
@@ -33,24 +35,57 @@ def suite(phase: str, version: str, runtime: dict) -> str:
             f"PHASE = {phase!r}\n" + body())
 
 
+# The first start asks for the language: pick Italian, as Ripasso's users do.
+# Anki then asks to confirm it in Android's own dialog, whose button is tapped
+# (tap_yes): a click sent to it from Python would not be what a user does.
+LANGUAGE = """
+from aqt.qt import QApplication, QDialog, QListWidget, QMessageBox, Qt, QTimer
+def _pick():
+    for w in QApplication.topLevelWidgets():
+        if w.isVisible() and isinstance(w, QDialog) and not isinstance(w, QMessageBox):
+            for names in w.findChildren(QListWidget):
+                for item in names.findItems('Italiano', Qt.MatchFlag.MatchExactly):
+                    names.setCurrentItem(item)
+                    w.accept()
+if not any(isinstance(w, QMessageBox) and w.isVisible() for w in QApplication.topLevelWidgets()):
+    QTimer.singleShot(0, _pick)
+print('READY', aqt.mw is not None and aqt.mw.col is not None)
+"""
+
+
+def tap_yes(target) -> bool:  # type: ignore[no-untyped-def]
+    """Tap Yes in an Android dialog on the screen."""
+    target.sh("uiautomator", "dump", "/sdcard/ui.xml")
+    page = target.sh("cat", "/sdcard/ui.xml").stdout
+    m = re.search(r'text="(?:Yes|YES|Sì|SÌ)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', page)
+    if not m:
+        return False
+    x0, y0, x1, y1 = map(int, m.groups())
+    target.sh("input", "tap", str((x0 + x1) // 2), str((y0 + y1) // 2))
+    print("   tapped Yes", flush=True)
+    return True
+
+
+def first_start(apptest, target, timeout: float) -> bool:  # type: ignore[no-untyped-def]
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        out = apptest.command(target, LANGUAGE, 10)
+        if out and "READY True" in out:
+            return True
+        tap_yes(target)
+        time.sleep(1)
+    return False
+
+
 def main() -> int:
     sys.path.insert(0, TOOLS)
     import apptest
 
     phase = sys.argv[1] if len(sys.argv) > 1 else "first"
     apptest.APP_ID = "io.github.razakhamidu.ripasso"
-    # the first start asks for the language: Italian, as Ripasso's users
-    assert "            w.accept()\nQTimer" in apptest.FIRST_RUN
-    apptest.FIRST_RUN = apptest.FIRST_RUN.replace("            w.accept()\nQTimer", """\
-            from aqt.qt import QListWidget, Qt
-            for names in w.findChildren(QListWidget):
-                for item in names.findItems('Italiano', Qt.MatchFlag.MatchExactly):
-                    names.setCurrentItem(item)
-            w.accept()
-QTimer""")
     target = apptest.Android(os.environ.get("ANDROID_SERIAL"))
     target.launch()
-    if not apptest.wait_ready(target, float(os.environ.get("READY_TIMEOUT", "300"))):
+    if not first_start(apptest, target, float(os.environ.get("READY_TIMEOUT", "300"))):
         print("!! the app does not answer")
         return 2
     with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf8") as f:
